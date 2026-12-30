@@ -71,6 +71,7 @@
     .field input, .field select, textarea { width: 100%; background: #0B101D; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 14px; font-size: 16px; font-family: var(--font-sans); outline: none; transition: border-color 0.2s; }
     .field input:focus, .field select:focus, textarea:focus { border-color: var(--border-focus); }
     textarea { font-family: var(--font-mono); font-size: 13px; min-height: 140px; resize: vertical; line-height: 1.45; }
+    .input-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     .btn-stack { display: flex; flex-direction: column; gap: 10px; }
     .btn { width: 100%; min-height: 54px; padding: 14px 18px; border-radius: var(--radius-sm); border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.12s, background 0.2s, box-shadow 0.2s, opacity 0.2s; text-align: center; }
     .btn:active { transform: scale(0.985); }
@@ -208,6 +209,13 @@
           <option value="jsx">React / Next.js (JSX)</option>
         </select>
       </div>
+
+      <div class="input-tools">
+        <button type="button" class="btn btn-secondary btn-small" id="loadHtmlBtn">📁 Load HTML File</button>
+        <button type="button" class="btn btn-secondary btn-small" id="pasteSourceBtn">📋 Paste</button>
+        <input type="file" id="htmlFileInput" accept=".html,.htm,.jsx,.js,.txt" class="hidden" />
+      </div>
+
       <div class="field" style="margin-bottom: 12px;">
         <label for="injectSourceArea">Website File Code (jisme __PF_LOGO__ ho)</label>
         <textarea id="injectSourceArea" placeholder="Yahan AI ka banaya code paste karein jisme __PF_LOGO__ likha hai..." spellcheck="false"></textarea>
@@ -239,7 +247,11 @@
         <strong>Kab use karein:</strong> Jab aapne logo inject kar diya ho aur ab AI se code analysis / bug fix karwana ho. AI ko base64 ki zaroorat nahi — sirf logic/HTML chahiye.
       </div>
 
-      <div class="field" style="margin: 12px 0;">
+      <div class="input-tools" style="margin-top:12px;">
+        <button type="button" class="btn btn-secondary btn-small" id="loadHeavyBtn">📁 Load Heavy HTML</button>
+      </div>
+
+      <div class="field" style="margin: 0 0 12px;">
         <label for="stripSourceArea">Heavy HTML / JSX Yahan Paste Karein (Base64 logo ke saath)</label>
         <textarea id="stripSourceArea" placeholder="Jo heavy file download hui hai (logo embedded), uska poora code yahan paste karein..." spellcheck="false"></textarea>
       </div>
@@ -311,6 +323,9 @@
         downloadJsonBtn: document.getElementById("downloadJsonBtn"),
         shareJsonBtn: document.getElementById("shareJsonBtn"),
         injectFormatSelect: document.getElementById("injectFormatSelect"),
+        loadHtmlBtn: document.getElementById("loadHtmlBtn"),
+        pasteSourceBtn: document.getElementById("pasteSourceBtn"),
+        htmlFileInput: document.getElementById("htmlFileInput"),
         injectSourceArea: document.getElementById("injectSourceArea"),
         injectCopyBtn: document.getElementById("injectCopyBtn"),
         injectStatusNotice: document.getElementById("injectStatusNotice"),
@@ -319,6 +334,7 @@
         manualCopyInjectBtn: document.getElementById("manualCopyInjectBtn"),
         downloadInjectBtn: document.getElementById("downloadInjectBtn"),
         shareInjectBtn: document.getElementById("shareInjectBtn"),
+        loadHeavyBtn: document.getElementById("loadHeavyBtn"),
         stripSourceArea: document.getElementById("stripSourceArea"),
         stripBtn: document.getElementById("stripBtn"),
         copyAiPromptBtn: document.getElementById("copyAiPromptBtn"),
@@ -358,6 +374,12 @@
           const b64 = dataUrl.slice(commaIdx + 1);
           return atob(b64).length === expectedByteLength;
         } catch (e) { return false; }
+      }
+      function showNotice(noticeEl, kind, msg) {
+        if (!noticeEl) return;
+        noticeEl.className = "notice notice-" + kind;
+        noticeEl.textContent = msg;
+        noticeEl.classList.remove("hidden");
       }
 
       /* ============ AUTO-OPTIMIZE ============ */
@@ -584,19 +606,11 @@
 
         if (copied) {
           setButtonCopiedFeedback(triggerBtn, originalBtnLabel);
-          if (noticeEl) {
-            noticeEl.className = "notice notice-ok";
-            noticeEl.textContent = successMessage || "Copied!";
-            noticeEl.classList.remove("hidden");
-          }
+          showNotice(noticeEl, "ok", successMessage || "Copied!");
           return true;
         } else {
           if (textareaEl) { textareaEl.focus(); textareaEl.select(); textareaEl.setSelectionRange(0, textareaEl.value.length); }
-          if (noticeEl) {
-            noticeEl.className = "notice notice-warn";
-            noticeEl.textContent = "Auto-copy block hua. Text select kar diya hai — Copy dabayein ya Download/Share karein.";
-            noticeEl.classList.remove("hidden");
-          }
+          showNotice(noticeEl, "warn", "Auto-copy block hua. Text select kar diya hai — Copy dabayein ya Download/Share karein.");
           return false;
         }
       }
@@ -627,7 +641,7 @@
         const brandName = sanitizeBrandName(el.brandNameInput.value);
         const logoHeight = getSafeLogoHeight();
         const payload = {
-          generator: "ASVIRO PixelForge v1.1",
+          generator: "ASVIRO PixelForge v1.2",
           mode: "safe_placeholder",
           brand_name: brandName,
           logo_placeholder_token: "__PF_LOGO__",
@@ -653,7 +667,7 @@
         const brandName = sanitizeBrandName(el.brandNameInput.value);
         const logoHeight = getSafeLogoHeight();
         const payload = {
-          generator: "ASVIRO PixelForge v1.1",
+          generator: "ASVIRO PixelForge v1.2",
           mode: "full_embedded_logo",
           warning: "AI tools may cut, truncate, or alter long base64 strings and hit context limits. Use Safe JSON (__PF_LOGO__) + Inject Logo instead.",
           brand_name: brandName,
@@ -693,16 +707,12 @@
 
       async function handleInjectAndCopy() {
         if (!state.dataUrl) {
-          el.injectStatusNotice.className = "notice notice-error";
-          el.injectStatusNotice.textContent = "Pehle Step 1 mein apna logo upload karein.";
-          el.injectStatusNotice.classList.remove("hidden");
+          showNotice(el.injectStatusNotice, "error", "Pehle Step 1 mein apna logo upload karein.");
           return;
         }
         const sourceCode = el.injectSourceArea.value;
         if (!sourceCode.trim()) {
-          el.injectStatusNotice.className = "notice notice-error";
-          el.injectStatusNotice.textContent = "Pehle box mein website code paste karein.";
-          el.injectStatusNotice.classList.remove("hidden");
+          showNotice(el.injectStatusNotice, "error", "Pehle box mein website code paste karein.");
           return;
         }
 
@@ -712,9 +722,7 @@
         const tokenRegex = /\{\s*['"]__PF_LOGO__['"]\s*\}|__PF_LOGO__/g;
         const matches = workingSource.match(tokenRegex);
         if (!matches || matches.length === 0) {
-          el.injectStatusNotice.className = "notice notice-warn";
-          el.injectStatusNotice.textContent = "Is code mein '__PF_LOGO__' nahi mila.";
-          el.injectStatusNotice.classList.remove("hidden");
+          showNotice(el.injectStatusNotice, "warn", "Is code mein '__PF_LOGO__' nahi mila.");
           return;
         }
 
@@ -724,15 +732,27 @@
 
         state.lastInjectedFilename = isJsx ? "HeaderWithLogo.jsx" : "index.html";
 
+        const outSize = formatBytes(new Blob([injectedCode]).size);
         const ok = await copyTextReliably(injectedCode, {
           triggerBtn: el.injectCopyBtn,
           originalBtnLabel: "Inject Logo & Copy Code",
           textareaEl: el.injectOutputArea,
           drawerEl: el.injectOutputDrawer,
           noticeEl: el.injectStatusNotice,
-          successMessage: "Copied ✓ (" + matches.length + "x __PF_LOGO__ replaced with " + (isJsx ? "React JSX" : "HTML") + " exact logo)"
+          successMessage: "Copied ✓ (" + matches.length + "x __PF_LOGO__ replaced with " + (isJsx ? "React JSX" : "HTML") + " exact logo) • Final size: " + outSize
         });
         if (ok) el.phase3Pill.classList.add("done");
+      }
+
+      async function loadFileIntoTextarea(file, textareaEl, noticeEl, label) {
+        if (!file) return;
+        try {
+          const text = await file.text();
+          textareaEl.value = text;
+          showNotice(noticeEl, "ok", label + " loaded: " + file.name + " (" + formatBytes(file.size) + "). Ab button dabayein.");
+        } catch (err) {
+          showNotice(noticeEl, "error", "File padhne mein error aaya.");
+        }
       }
 
       /* ============ PHASE 4: STRIP HEAVY BASE64 -> LIGHT CODE ============ */
@@ -740,31 +760,24 @@
         let code = inputCode;
         let removedCount = 0;
 
-        // 1. PixelForge HTML wrapper <a class="pf-logo-link">...</a>
         const htmlWrapperRegex = /<a\b[^>]*class=["'][^"']*pf-logo-link[^"']*["'][^>]*>[\s\S]*?<\/a>/gi;
         code = code.replace(htmlWrapperRegex, function () { removedCount++; return "__PF_LOGO__"; });
 
-        // 2. PixelForge JSX wrapper <a className="pf-logo-link">...</a>
         const jsxWrapperRegex = /<a\b[^>]*className=["'][^"']*pf-logo-link[^"']*["'][^>]*>[\s\S]*?<\/a>/gi;
         code = code.replace(jsxWrapperRegex, function () { removedCount++; return "__PF_LOGO__"; });
 
-        // 3. Standalone pf-logo-mark div
         const markDivRegex = /<div\b[^>]*class(?:Name)?=["'][^"']*pf-logo-mark[^"']*["'][^>]*>[\s\S]*?<\/div>/gi;
         code = code.replace(markDivRegex, function () { removedCount++; return "__PF_LOGO__"; });
 
-        // 4. Any <img src="data:image/..."> (AI embedded logo)
         const imgDataRegex = /<img\b[^>]*src=["']data:image\/[^"']+["'][^>]*\/?>/gi;
         code = code.replace(imgDataRegex, function () { removedCount++; return "__PF_LOGO__"; });
 
-        // 5. CSS background-image with data URL
         const cssBgRegex = /background-image\s*:\s*url\((['"]?)data:image\/[^)]+\1\)\s*;?/gi;
         code = code.replace(cssBgRegex, function () { removedCount++; return "/* __PF_LOGO__ */"; });
 
-        // 6. JSX backgroundImage with template literal or string data URL
         const jsxBgRegex = /backgroundImage\s*:\s*(?:`url\(["']?data:image\/[^`]+["']?\)`|["']url\(["']?data:image\/[^"']+["']?\)["'])\s*,?/gi;
         code = code.replace(jsxBgRegex, function () { removedCount++; return "/* __PF_LOGO__ */"; });
 
-        // 7. Fallback: any raw base64 data URL still left
         const rawDataRegex = /data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+/gi;
         code = code.replace(rawDataRegex, function () { removedCount++; return "__PF_LOGO__"; });
 
@@ -774,9 +787,7 @@
       async function handleStripForAI() {
         const raw = el.stripSourceArea.value;
         if (!raw.trim()) {
-          el.stripStatusNotice.className = "notice notice-error";
-          el.stripStatusNotice.textContent = "Pehle heavy HTML/JSX paste karein.";
-          el.stripStatusNotice.classList.remove("hidden");
+          showNotice(el.stripStatusNotice, "error", "Pehle heavy HTML/JSX paste karein.");
           return;
         }
 
@@ -897,6 +908,27 @@
         shareOrDownloadFile(el.jsonOutputArea.value, state.lastJsonFilename, "application/json");
       });
 
+      /* Step 3 file loader + paste */
+      el.loadHtmlBtn.addEventListener("click", function () { el.htmlFileInput.click(); });
+      el.htmlFileInput.addEventListener("change", async function (e) {
+        const file = e.target.files && e.target.files[0];
+        await loadFileIntoTextarea(file, el.injectSourceArea, el.injectStatusNotice, "Website code");
+        e.target.value = "";
+      });
+
+      el.pasteSourceBtn.addEventListener("click", async function () {
+        try {
+          if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error("no readText");
+          const text = await navigator.clipboard.readText();
+          if (!text || !text.trim()) { showNotice(el.injectStatusNotice, "warn", "Clipboard khali hai."); return; }
+          el.injectSourceArea.value = text;
+          showNotice(el.injectStatusNotice, "ok", "Clipboard se paste ho gaya (" + formatBytes(new Blob([text]).size) + "). Ab Inject dabayein.");
+        } catch (err) {
+          showNotice(el.injectStatusNotice, "warn", "Auto-paste block hua. Textarea mein long-press karke manually paste karein.");
+          el.injectSourceArea.focus();
+        }
+      });
+
       el.injectCopyBtn.addEventListener("click", handleInjectAndCopy);
 
       el.manualCopyInjectBtn.addEventListener("click", function () {
@@ -919,6 +951,17 @@
       });
 
       /* PHASE 4 EVENTS */
+      el.loadHeavyBtn.addEventListener("click", function () {
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = ".html,.htm,.jsx,.js,.txt";
+        inp.onchange = async function () {
+          const file = inp.files && inp.files[0];
+          await loadFileIntoTextarea(file, el.stripSourceArea, el.stripStatusNotice, "Heavy file");
+        };
+        inp.click();
+      });
+
       el.stripBtn.addEventListener("click", handleStripForAI);
 
       el.manualCopyStripBtn.addEventListener("click", function () {
