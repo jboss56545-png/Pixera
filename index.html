@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#070A12" />
+  <title>ASVIRO PixelForge — Exact Logo-to-Website Injector</title>
+  <style>
+    :root {
+      --bg: #070A12;
+      --surface: #101625;
+      --surface-2: #161F33;
+      --border: rgba(137, 148, 168, 0.22);
+      --border-focus: #248CFF;
+      --primary: #248CFF;
+      --primary-hover: #1A78E6;
+      --secondary: #27D7E8;
+      --accent: #795CFF;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --text: #F5F7FF;
+      --muted: #8994A8;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(36, 140, 255, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(121, 92, 255, 0.12), transparent 36%);
+      min-height: 100vh;
+      padding-bottom: 56px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: rgba(16, 22, 37, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(36, 140, 255, 0.28);
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    .privacy-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Phase Progress Bar */
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .phase-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phase-pill.done {
+      color: var(--text);
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .phase-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .phase-pill.done .phase-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    /* Cards */
+    .card {
+      background: rgba(16, 22, 37, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--secondary);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 0 0;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed rgba(36, 140, 255, 0.48);
+      border-radius: var(--radius);
+      background: rgba(36, 140, 255, 0.05);
+      padding: 26px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      user-select: none;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--secondary);
+      background: rgba(39, 215, 232, 0.1);
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: rgba(36, 140, 255, 0.16);
+      color: var(--secondary);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .upload-main-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .upload-sub-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Preview Panel */
+    .preview-box {
+      display: none;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .preview-box.active {
+      display: block;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 10, 18, 0.45);
+    }
+
+    .bg-switches {
+      display: flex;
+      gap: 6px;
+    }
+
+    .bg-btn {
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bg-btn.active {
+      border-color: var(--primary);
+      background: rgba(36, 140, 255, 0.2);
+      color: #fff;
+    }
+
+    .preview-stage {
+      min-height: 130px;
+      padding: 22px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .preview-stage.bg-checker {
+      background-color: #1a2234;
+      background-image:
+        linear-gradient(45deg, #253047 25%, transparent 25%),
+        linear-gradient(-45deg, #253047 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #253047 75%),
+        linear-gradient(-45deg, transparent 75%, #253047 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .preview-stage.bg-dark {
+      background: #070A12;
+    }
+
+    .preview-stage.bg-light {
+      background: #FFFFFF;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .meta-item {
+      background: rgba(7, 10, 18, 0.5);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(137, 148, 168, 0.12);
+    }
+
+    .meta-label {
+      color: var(--muted);
+      display: block;
+      font-size: 11px;
+    }
+
+    .meta-val {
+      color: var(--text);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      word-break: break-all;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .form-grid {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select,
+    textarea {
+      width: 100%;
+      background: #0B101D;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      font-size: 16px; /* Prevents iOS/Android auto-zoom on focus */
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    textarea:focus {
+      border-color: var(--border-focus);
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    /* Big Android-Friendly Buttons */
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s, background 0.2s, box-shadow 0.2s, opacity 0.2s;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #1B6FE0);
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(36, 140, 255, 0.28);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid rgba(39, 215, 232, 0.38);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), #5E3FE8);
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(121, 92, 255, 0.26);
+    }
+
+    .btn-small {
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 13px;
+      width: auto;
+    }
+
+    .btn-copied {
+      background: var(--success) !important;
+      color: #052016 !important;
+      border-color: var(--success) !important;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3) !important;
+    }
+
+    /* Alerts & Warnings */
+    .notice {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    .notice-warn {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FCD34D;
+    }
+
+    .notice-error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #FCA5A5;
+    }
+
+    .notice-ok {
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+    }
+
+    .output-drawer {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .output-drawer.active {
+      display: block;
+    }
+
+    .output-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-badge">PF</div>
+        <div>
+          <h1 class="brand-title">ASVIRO PixelForge</h1>
+          <p class="brand-sub">Apna Exact Logo Har AI Website Mein Dalein</p>
+        </div>
+      </div>
+      <span class="privacy-pill">100% Offline &amp; Private</span>
+    </header>
+
+    <!-- 3-Phase Verification Tracker -->
+    <div class="phase-strip" aria-label="Workflow Progress">
+      <div class="phase-pill" id="phase1Pill">
+        <span class="phase-dot"></span>
+        <span>1. Logo Ready</span>
+      </div>
+      <div class="phase-pill" id="phase2Pill">
+        <span class="phase-dot"></span>
+        <span>2. JSON Copied</span>
+      </div>
+      <div class="phase-pill" id="phase3Pill">
+        <span class="phase-dot"></span>
+        <span>3. Injected</span>
+      </div>
+    </div>
+
+    <!-- PHASE 1: UPLOAD & PREVIEW -->
+    <section class="card" aria-labelledby="step1Heading">
+      <div class="card-header">
+        <div>
+          <div class="step-tag">Step 1 • Upload &amp; Preview</div>
+          <h2 class="card-title" id="step1Heading">Apna Original Logo Upload Karein</h2>
+          <p class="card-desc">Sirf PNG, JPG ya WebP. File byte-for-byte same rahegi — koi resize ya edit nahi hoga.</p>
+        </div>
+      </div>
+
+      <input
+        type="file"
+        id="logoFileInput"
+        accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+        class="hidden"
+      />
+
+      <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload PNG, JPG, or WebP logo">
+        <div class="upload-icon">+</div>
+        <p class="upload-main-text">Gallery se Logo Chunein (Ya Yahan Drop Karein)</p>
+        <p class="upload-sub-text">Supported: PNG (Transparent), JPG, WebP</p>
+      </div>
+
+      <div id="uploadError" class="notice notice-error hidden" role="alert"></div>
+
+      <div class="preview-box" id="previewBox">
+        <div class="preview-toolbar">
+          <div class="bg-switches" role="group" aria-label="Preview Background">
+            <button type="button" class="bg-btn active" data-bg="bg-checker">Transparent</button>
+            <button type="button" class="bg-btn" data-bg="bg-dark">Dark</button>
+            <button type="button" class="bg-btn" data-bg="bg-light">Light</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-small" id="changeLogoBtn">Logo Badlein</button>
+        </div>
+
+        <div class="preview-stage bg-checker" id="previewStage">
+          <!-- Exact div background-image preview renders here -->
+          <div id="liveLogoPreview"></div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">File Size (Exact)</span>
+            <span class="meta-val" id="metaSize">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Original Dimensions</span>
+            <span class="meta-val" id="metaDims">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Format &amp; Ratio</span>
+            <span class="meta-val" id="metaType">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Byte-for-Byte Check</span>
+            <span class="meta-val" id="metaIntegrity" style="color: var(--success);">-</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2: JSON & COPY -->
+    <section class="card" aria-labelledby="step2Heading">
+      <div class="card-header">
+        <div>
+          <div class="step-tag">Step 2 • JSON Prompt &amp; Copy</div>
+          <h2 class="card-title" id="step2Heading">Brand Details &amp; JSON Prompt Banayein</h2>
+          <p class="card-desc">Button dabate hi prompt ban kar seedha clipboard mein copy ho jayega.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="brandNameInput">Brand ka Naam</label>
+          <input
+            type="text"
+            id="brandNameInput"
+            placeholder="Jaise: ASVIRO Studio"
+            maxlength="80"
+            autocomplete="off"
+          />
+        </div>
+        <div class="field">
+          <label for="logoHeightInput">Header Logo Height (px)</label>
+          <input
+            type="number"
+            id="logoHeightInput"
+            value="40"
+            min="16"
+            max="200"
+            step="1"
+          />
+        </div>
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" class="btn btn-primary" id="safeJsonBtn" disabled>
+          Generate &amp; Copy Safe JSON (Recommended)
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="fullJsonBtn" disabled>
+          Generate &amp; Copy Full JSON (With Base64 Code)
+        </button>
+      </div>
+
+      <div class="notice notice-warn">
+        <strong>Dhyan dein:</strong> <b>Safe JSON</b> website AI ko header mein sirf <code>__PF_LOGO__</code> likhne ko kehta hai taaki code cut na ho. <b>Full JSON</b> mein poora Base64 code hota hai — bade logo mein AI tools lamba Base64 kaat ya badal sakte hain.
+      </div>
+
+      <div id="jsonStatusNotice" class="notice hidden" role="status"></div>
+
+      <div class="output-drawer" id="jsonOutputDrawer">
+        <label for="jsonOutputArea" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;">
+          Generated JSON Prompt (Manual Copy / Download Backup):
+        </label>
+        <textarea id="jsonOutputArea" readonly spellcheck="false"></textarea>
+        <div class="output-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="manualCopyJsonBtn">Copy JSON</button>
+          <button type="button" class="btn btn-secondary btn-small" id="downloadJsonBtn">Download .json</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 3: INJECT LOGO -->
+    <section class="card" aria-labelledby="step3Heading">
+      <div class="card-header">
+        <div>
+          <div class="step-tag">Step 3 • Inject Real Logo</div>
+          <h2 class="card-title" id="step3Heading">Website Code Mein Logo Inject Karein</h2>
+          <p class="card-desc">AI se mila website code (jisme <code>__PF_LOGO__</code> likha ho) neeche paste karein.</p>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom: 10px;">
+        <label for="injectFormatSelect">Code Type (HTML ya React JSX)</label>
+        <select id="injectFormatSelect">
+          <option value="auto" selected>Auto-Detect (HTML ya React JSX apne aap pehchane)</option>
+          <option value="html">Standard HTML / CSS / Vue</option>
+          <option value="jsx">React / Next.js (JSX)</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="injectSourceArea">Website File Code Yahan Paste Karein</label>
+        <textarea
+          id="injectSourceArea"
+          placeholder="Yahan AI ka banaya code paste karein jisme __PF_LOGO__ likha hai..."
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <button type="button" class="btn btn-accent" id="injectCopyBtn" disabled>
+        Inject Logo &amp; Copy Code
+      </button>
+
+      <div id="injectStatusNotice" class="notice hidden" role="status"></div>
+
+      <div class="output-drawer" id="injectOutputDrawer">
+        <label for="injectOutputArea" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px;">
+          Final Website Code (Logo Injected):
+        </label>
+        <textarea id="injectOutputArea" readonly spellcheck="false"></textarea>
+        <div class="output-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="manualCopyInjectBtn">Copy Final Code</button>
+          <button type="button" class="btn btn-secondary btn-small" id="downloadInjectBtn">Download Website File</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      ASVIRO PixelForge • Byte-for-Byte Base64 Logo Engine • Zero Server Upload
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         STATE (Strict single source of truth)
+         ========================================================= */
+      const state = {
+        file: null,
+        fileName: "",
+        mimeType: "",
+        byteSize: 0,
+        dataUrl: "",
+        naturalWidth: 0,
+        naturalHeight: 0,
+        verifiedExactBytes: false,
+        lastJsonFilename: "asviro-pixelforge-prompt.json",
+        lastInjectedFilename: "index.html"
+      };
+
+      const ALLOWED_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
+      const ALLOWED_EXT_REGEX = /\.(png|jpe?g|webp)$/i;
+
+      /* =========================================================
+         DOM REFERENCES
+         ========================================================= */
+      const el = {
+        phase1Pill: document.getElementById("phase1Pill"),
+        phase2Pill: document.getElementById("phase2Pill"),
+        phase3Pill: document.getElementById("phase3Pill"),
+        logoFileInput: document.getElementById("logoFileInput"),
+        uploadZone: document.getElementById("uploadZone"),
+        changeLogoBtn: document.getElementById("changeLogoBtn"),
+        uploadError: document.getElementById("uploadError"),
+        previewBox: document.getElementById("previewBox"),
+        previewStage: document.getElementById("previewStage"),
+        liveLogoPreview: document.getElementById("liveLogoPreview"),
+        metaSize: document.getElementById("metaSize"),
+        metaDims: document.getElementById("metaDims"),
+        metaType: document.getElementById("metaType"),
+        metaIntegrity: document.getElementById("metaIntegrity"),
+        brandNameInput: document.getElementById("brandNameInput"),
+        logoHeightInput: document.getElementById("logoHeightInput"),
+        safeJsonBtn: document.getElementById("safeJsonBtn"),
+        fullJsonBtn: document.getElementById("fullJsonBtn"),
+        jsonStatusNotice: document.getElementById("jsonStatusNotice"),
+        jsonOutputDrawer: document.getElementById("jsonOutputDrawer"),
+        jsonOutputArea: document.getElementById("jsonOutputArea"),
+        manualCopyJsonBtn: document.getElementById("manualCopyJsonBtn"),
+        downloadJsonBtn: document.getElementById("downloadJsonBtn"),
+        injectFormatSelect: document.getElementById("injectFormatSelect"),
+        injectSourceArea: document.getElementById("injectSourceArea"),
+        injectCopyBtn: document.getElementById("injectCopyBtn"),
+        injectStatusNotice: document.getElementById("injectStatusNotice"),
+        injectOutputDrawer: document.getElementById("injectOutputDrawer"),
+        injectOutputArea: document.getElementById("injectOutputArea"),
+        manualCopyInjectBtn: document.getElementById("manualCopyInjectBtn"),
+        downloadInjectBtn: document.getElementById("downloadInjectBtn")
+      };
+
+      /* =========================================================
+         SECURITY & ESCAPING HELPERS
+         ========================================================= */
+      function sanitizeBrandName(raw) {
+        const cleaned = String(raw || "")
+          .replace(/[\u0000-\u001F\u007F]/g, "")
+          .trim()
+          .slice(0, 80);
+        return cleaned || "Brand";
+      }
+
+      function escapeHtmlAttr(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function escapeJsString(str) {
+        return JSON.stringify(String(str)).slice(1, -1);
+      }
+
+      function getSafeLogoHeight() {
+        const n = parseInt(el.logoHeightInput.value, 10);
+        if (!Number.isFinite(n) || n < 16) return 40;
+        if (n > 200) return 200;
+        return n;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + " KB (" + bytes.toLocaleString() + " B)";
+        return (bytes / (1024 * 1024)).toFixed(2) + " MB (" + bytes.toLocaleString() + " B)";
+      }
+
+      function verifyBase64ByteExactness(dataUrl, expectedByteLength) {
+        try {
+          const commaIdx = dataUrl.indexOf(",");
+          if (commaIdx === -1) return false;
+          const b64 = dataUrl.slice(commaIdx + 1);
+          const decodedBinary = atob(b64);
+          return decodedBinary.length === expectedByteLength;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* =========================================================
+         LOGO CODE GENERATORS (<div> + CSS background-image)
+         ========================================================= */
+      function buildHtmlLogoCode() {
+        const rawBrand = sanitizeBrandName(el.brandNameInput.value);
+        const safeAttrBrand = escapeHtmlAttr(rawBrand);
+        const safeHomeLabel = escapeHtmlAttr(rawBrand + " Home");
+        const h = getSafeLogoHeight();
+        const w = state.naturalWidth;
+        const nh = state.naturalHeight;
+
+        return (
+          `<a href="/" aria-label="${safeHomeLabel}" class="pf-logo-link" ` +
+          `style="display:inline-flex;align-items:center;text-decoration:none;max-width:100%;" ` +
+          `oncontextmenu="return false;">` +
+          `<div role="img" aria-label="${safeAttrBrand}" class="pf-logo-mark" ` +
+          `style="display:block;height:${h}px;width:auto;aspect-ratio:${w} / ${nh};max-width:100%;` +
+          `background-image:url('${state.dataUrl}');background-repeat:no-repeat;` +
+          `background-position:left center;background-size:contain;background-color:transparent;` +
+          `user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;" ` +
+          `oncontextmenu="return false;"></div>` +
+          `</a>`
+        );
+      }
+
+      function buildJsxLogoCode() {
+        const rawBrand = sanitizeBrandName(el.brandNameInput.value);
+        const jsBrand = escapeJsString(rawBrand);
+        const jsHomeLabel = escapeJsString(rawBrand + " Home");
+        const h = getSafeLogoHeight();
+        const w = state.naturalWidth;
+        const nh = state.naturalHeight;
+
+        return (
+          `<a\n` +
+          `  href="/"\n` +
+          `  aria-label="${jsHomeLabel}"\n` +
+          `  className="pf-logo-link"\n` +
+          `  style={{ display: "inline-flex", alignItems: "center", textDecoration: "none", maxWidth: "100%" }}\n` +
+          `  onContextMenu={(e) => e.preventDefault()}\n` +
+          `>\n` +
+          `  <div\n` +
+          `    role="img"\n` +
+          `    aria-label="${jsBrand}"\n` +
+          `    className="pf-logo-mark"\n` +
+          `    style={{\n` +
+          `      display: "block",\n` +
+          `      height: "${h}px",\n` +
+          `      width: "auto",\n` +
+          `      aspectRatio: "${w} / ${nh}",\n` +
+          `      maxWidth: "100%",\n` +
+          `      backgroundImage: \`url("${state.dataUrl}")\`,\n` +
+          `      backgroundRepeat: "no-repeat",\n` +
+          `      backgroundPosition: "left center",\n` +
+          `      backgroundSize: "contain",\n` +
+          `      backgroundColor: "transparent",\n` +
+          `      userSelect: "none",\n` +
+          `      WebkitUserSelect: "none",\n` +
+          `      WebkitTouchCallout: "none"\n` +
+          `    }}\n` +
+          `    onContextMenu={(e) => e.preventDefault()}\n` +
+          `  />\n` +
+          `</a>`
+        );
+      }
+
+      function renderLivePreview() {
+        if (!state.dataUrl || !state.naturalWidth || !state.naturalHeight) return;
+        const h = getSafeLogoHeight();
+        const rawBrand = sanitizeBrandName(el.brandNameInput.value);
+
+        el.liveLogoPreview.setAttribute("role", "img");
+        el.liveLogoPreview.setAttribute("aria-label", rawBrand);
+        el.liveLogoPreview.style.display = "block";
+        el.liveLogoPreview.style.height = h + "px";
+        el.liveLogoPreview.style.width = "auto";
+        el.liveLogoPreview.style.aspectRatio = state.naturalWidth + " / " + state.naturalHeight;
+        el.liveLogoPreview.style.maxWidth = "100%";
+        el.liveLogoPreview.style.backgroundImage = `url("${state.dataUrl}")`;
+        el.liveLogoPreview.style.backgroundRepeat = "no-repeat";
+        el.liveLogoPreview.style.backgroundPosition = "center";
+        el.liveLogoPreview.style.backgroundSize = "contain";
+        el.liveLogoPreview.style.backgroundColor = "transparent";
+        el.liveLogoPreview.style.userSelect = "none";
+        el.liveLogoPreview.style.webkitUserSelect = "none";
+        el.liveLogoPreview.style.webkitTouchCallout = "none";
+      }
+
+      /* =========================================================
+         PHASE 1: UPLOAD & BYTE-FOR-BYTE INSPECTION
+         ========================================================= */
+      function showUploadError(msg) {
+        el.uploadError.textContent = msg;
+        el.uploadError.classList.remove("hidden");
+      }
+
+      function clearUploadError() {
+        el.uploadError.textContent = "";
+        el.uploadError.classList.add("hidden");
+      }
+
+      function handleFileSelection(file) {
+        clearUploadError();
+        if (!file) return;
+
+        const mimeOk = ALLOWED_MIMES.has(file.type);
+        const extOk = ALLOWED_EXT_REGEX.test(file.name || "");
+
+        if (!mimeOk || !extOk) {
+          showUploadError("Galat file format! Sirf PNG, JPG, ya WebP image upload karein.");
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onerror = function () {
+          showUploadError("File padhne mein error aaya. Dobara try karein.");
+        };
+
+        reader.onload = function (evt) {
+          const dataUrl = evt.target && evt.target.result;
+          if (typeof dataUrl !== "string") {
+            showUploadError("Image data invalid hai.");
+            return;
+          }
+
+          const validHeader =
+            dataUrl.startsWith("data:image/png;base64,") ||
+            dataUrl.startsWith("data:image/jpeg;base64,") ||
+            dataUrl.startsWith("data:image/webp;base64,");
+
+          if (!validHeader) {
+            showUploadError("Security check failed: Invalid image data URL.");
+            return;
+          }
+
+          const exactMatch = verifyBase64ByteExactness(dataUrl, file.size);
+          if (!exactMatch) {
+            showUploadError("Byte verification failed. File corrupt ho sakti hai.");
+            return;
+          }
+
+          // Inspect natural dimensions without touching or re-encoding raw bytes
+          const probeImg = new Image();
+          probeImg.onerror = function () {
+            showUploadError("Image decode nahi ho paayi. Valid PNG, JPG, ya WebP chunein.");
+          };
+          probeImg.onload = function () {
+            if (!probeImg.naturalWidth || !probeImg.naturalHeight) {
+              showUploadError("Image dimensions 0px hain.");
+              return;
+            }
+
+            state.file = file;
+            state.fileName = file.name;
+            state.mimeType = file.type;
+            state.byteSize = file.size;
+            state.dataUrl = dataUrl;
+            state.naturalWidth = probeImg.naturalWidth;
+            state.naturalHeight = probeImg.naturalHeight;
+            state.verifiedExactBytes = true;
+
+            el.metaSize.textContent = formatBytes(file.size);
+            el.metaDims.textContent = probeImg.naturalWidth + " x " + probeImg.naturalHeight + " px";
+            el.metaType.textContent = file.type.replace("image/", "").toUpperCase() + " (" + probeImg.naturalWidth + ":" + probeImg.naturalHeight + ")";
+            el.metaIntegrity.textContent = "100% Exact (" + file.size + " B)";
+
+            renderLivePreview();
+            el.previewBox.classList.add("active");
+            el.phase1Pill.classList.add("done");
+
+            el.safeJsonBtn.disabled = false;
+            el.fullJsonBtn.disabled = false;
+            el.injectCopyBtn.disabled = false;
+          };
+          probeImg.src = dataUrl;
+        };
+
+        // Read untouched original bytes directly as base64 data URL
+        reader.readAsDataURL(file);
+      }
+
+      /* =========================================================
+         ANDROID-RELIABLE CLIPBOARD + FALLBACK ENGINE
+         ========================================================= */
+      function setButtonCopiedFeedback(btn, originalText) {
+        if (!btn) return;
+        btn.classList.add("btn-copied");
+        btn.textContent = "Copied ✓";
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(function () {
+          btn.classList.remove("btn-copied");
+          btn.textContent = originalText;
+        }, 2600);
+      }
+
+      function fallbackExecCommandCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.width = "2em";
+        ta.style.height = "2em";
+        ta.style.padding = "0";
+        ta.style.border = "none";
+        ta.style.outline = "none";
+        ta.style.boxShadow = "none";
+        ta.style.background = "transparent";
+        ta.style.opacity = "0.01";
+        ta.style.fontSize = "16px";
+        document.body.appendChild(ta);
+
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+
+        let success = false;
+        try {
+          success = document.execCommand("copy") === true;
+        } catch (err) {
+          success = false;
+        }
+
+        document.body.removeChild(ta);
+        return success;
+      }
+
+      async function copyTextReliably(text, opts) {
+        const {
+          triggerBtn,
+          originalBtnLabel,
+          textareaEl,
+          drawerEl,
+          noticeEl,
+          successMessage
+        } = opts;
+
+        if (drawerEl) drawerEl.classList.add("active");
+        if (textareaEl) textareaEl.value = text;
+
+        let copied = false;
+
+        // 1. Primary: Modern Async Clipboard API inside user tap
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch (err) {
+            copied = false;
+          }
+        }
+
+        // 2. Fallback: Hidden visible textarea + execCommand('copy')
+        if (!copied) {
+          copied = fallbackExecCommandCopy(text);
+        }
+
+        // 3. Report strictly based on verified result
+        if (copied) {
+          setButtonCopiedFeedback(triggerBtn, originalBtnLabel);
+          if (noticeEl) {
+            noticeEl.className = "notice notice-ok";
+            noticeEl.textContent = successMessage || "Copied! Ab apne AI tool mein paste karein.";
+            noticeEl.classList.remove("hidden");
+          }
+          return true;
+        } else {
+          // NEVER show "Copied" on failure: select text & offer download
+          if (textareaEl) {
+            textareaEl.focus();
+            textareaEl.select();
+            textareaEl.setSelectionRange(0, textareaEl.value.length);
+          }
+          if (noticeEl) {
+            noticeEl.className = "notice notice-warn";
+            noticeEl.textContent =
+              "Auto-copy browser ne block kiya hai. Neeche text select kar diya gaya hai — 'Copy' dabayein ya file Download karein.";
+            noticeEl.classList.remove("hidden");
+          }
+          return false;
+        }
+      }
+
+      function triggerFileDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1500);
+      }
+
+      /* =========================================================
+         PHASE 2: GENERATE & COPY SAFE / FULL JSON
+         ========================================================= */
+      function buildSafeJsonPayload() {
+        const brandName = sanitizeBrandName(el.brandNameInput.value);
+        const logoHeight = getSafeLogoHeight();
+
+        const payload = {
+          generator: "ASVIRO PixelForge v1.0",
+          mode: "safe_placeholder",
+          brand_name: brandName,
+          logo_placeholder_token: "__PF_LOGO__",
+          logo_specifications: {
+            original_dimensions_px: state.naturalWidth + "x" + state.naturalHeight,
+            aspect_ratio: state.naturalWidth + " / " + state.naturalHeight,
+            header_logo_height_px: logoHeight,
+            source_format: state.mimeType
+          },
+          mandatory_rules_for_website_ai: [
+            "Write __PF_LOGO__ inside the website <header> wrapped in a link to home (example: <header><a href=\"/\">__PF_LOGO__</a></header>) and write NOTHING ELSE for the logo.",
+            "Do NOT create any other logo, SVG icon, or brand mark.",
+            "Do NOT edit logo code or alter the __PF_LOGO__ placeholder.",
+            "Put it in the header, linked to home.",
+            "Keep it responsive across mobile and desktop screens.",
+            "Return the complete website file code without omitting sections so __PF_LOGO__ can be injected cleanly."
+          ]
+        };
+
+        return JSON.stringify(payload, null, 2);
+      }
+
+      function buildFullJsonPayload() {
+        const brandName = sanitizeBrandName(el.brandNameInput.value);
+        const logoHeight = getSafeLogoHeight();
+
+        const payload = {
+          generator: "ASVIRO PixelForge v1.0",
+          mode: "full_embedded_logo",
+          warning:
+            "AI tools may cut, truncate, or alter long base64 strings. If the logo breaks, use Safe JSON (__PF_LOGO__) + Inject Logo instead.",
+          brand_name: brandName,
+          logo_specifications: {
+            original_dimensions_px: state.naturalWidth + "x" + state.naturalHeight,
+            aspect_ratio: state.naturalWidth + " / " + state.naturalHeight,
+            header_logo_height_px: logoHeight,
+            source_format: state.mimeType,
+            exact_file_bytes: state.byteSize
+          },
+          mandatory_rules_for_website_ai: [
+            "Use the exact html_logo_code (for HTML/CSS/Vue) or react_jsx_logo_code (for React/Next.js) in the website header.",
+            "Do NOT create any other logo.",
+            "Do NOT edit logo code or modify any character of the base64 data URL.",
+            "Put it in the header, linked to home.",
+            "Keep it responsive."
+          ],
+          html_logo_code: buildHtmlLogoCode(),
+          react_jsx_logo_code: buildJsxLogoCode()
+        };
+
+        return JSON.stringify(payload, null, 2);
+      }
+
+      /* =========================================================
+         PHASE 3: INJECT LOGO INTO WEBSITE CODE
+         ========================================================= */
+      function detectIsReactJsx(code) {
+        const mode = el.injectFormatSelect.value;
+        if (mode === "jsx") return true;
+        if (mode === "html") return false;
+
+        // Auto-detect JSX signatures
+        return (
+          /\bclassName\s*=/.test(code) ||
+          /from\s+['"](react|next\/[^'"]+)['"]/.test(code) ||
+          /\bexport\s+default\s+function\b/.test(code) ||
+          /\b(useState|useEffect|useRef)\s*\(/.test(code) ||
+          /\bonClick\s*=\s*\{/.test(code)
+        );
+      }
+
+      async function handleInjectAndCopy() {
+        if (!state.dataUrl) {
+          el.injectStatusNotice.className = "notice notice-error";
+          el.injectStatusNotice.textContent = "Pehle Step 1 mein apna logo upload karein.";
+          el.injectStatusNotice.classList.remove("hidden");
+          return;
+        }
+
+        const sourceCode = el.injectSourceArea.value;
+        if (!sourceCode.trim()) {
+          el.injectStatusNotice.className = "notice notice-error";
+          el.injectStatusNotice.textContent = "Pehle upar wale box mein AI ka website code paste karein.";
+          el.injectStatusNotice.classList.remove("hidden");
+          return;
+        }
+
+        // Match either JSX expression {'__PF_LOGO__'} / {"__PF_LOGO__"} or bare __PF_LOGO__
+        const tokenRegex = /\{\s*['"]__PF_LOGO__['"]\s*\}|__PF_LOGO__/g;
+        const matches = sourceCode.match(tokenRegex);
+
+        if (!matches || matches.length === 0) {
+          el.injectStatusNotice.className = "notice notice-warn";
+          el.injectStatusNotice.textContent =
+            "Is code mein '__PF_LOGO__' nahi mila. Check karein ki AI ne header mein __PF_LOGO__ likha hai ya nahi.";
+          el.injectStatusNotice.classList.remove("hidden");
+          return;
+        }
+
+        const isJsx = detectIsReactJsx(sourceCode);
+        const logoMarkup = isJsx ? buildJsxLogoCode() : buildHtmlLogoCode();
+
+        // Function replacer prevents '$' special replacement patterns inside base64 strings
+        const injectedCode = sourceCode.replace(tokenRegex, function () {
+          return logoMarkup;
+        });
+
+        state.lastInjectedFilename = isJsx ? "HeaderWithLogo.jsx" : "index.html";
+
+        const ok = await copyTextReliably(injectedCode, {
+          triggerBtn: el.injectCopyBtn,
+          originalBtnLabel: "Inject Logo & Copy Code",
+          textareaEl: el.injectOutputArea,
+          drawerEl: el.injectOutputDrawer,
+          noticeEl: el.injectStatusNotice,
+          successMessage:
+            "Copied ✓ (" +
+            matches.length +
+            "x __PF_LOGO__ replaced with " +
+            (isJsx ? "React JSX" : "HTML") +
+            " exact logo)"
+        });
+
+        if (ok) {
+          el.phase3Pill.classList.add("done");
+        }
+      }
+
+      /* =========================================================
+         EVENT LISTENERS
+         ========================================================= */
+      el.uploadZone.addEventListener("click", function () {
+        el.logoFileInput.click();
+      });
+
+      el.uploadZone.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          el.logoFileInput.click();
+        }
+      });
+
+      el.changeLogoBtn.addEventListener("click", function () {
+        el.logoFileInput.click();
+      });
+
+      el.logoFileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        handleFileSelection(file);
+        // Reset input value so re-selecting the same file works cleanly
+        e.target.value = "";
+      });
+
+      el.uploadZone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        el.uploadZone.classList.add("dragover");
+      });
+
+      el.uploadZone.addEventListener("dragleave", function () {
+        el.uploadZone.classList.remove("dragover");
+      });
+
+      el.uploadZone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        el.uploadZone.classList.remove("dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handleFileSelection(file);
+      });
+
+      // Preview background switcher
+      document.querySelectorAll(".bg-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".bg-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          el.previewStage.className = "preview-stage " + btn.getAttribute("data-bg");
+        });
+      });
+
+      // Live update preview on height or brand name change
+      el.logoHeightInput.addEventListener("input", renderLivePreview);
+      el.brandNameInput.addEventListener("input", renderLivePreview);
+
+      // Safe JSON Button (Default)
+      el.safeJsonBtn.addEventListener("click", async function () {
+        if (!state.dataUrl) return;
+        const jsonStr = buildSafeJsonPayload();
+        state.lastJsonFilename = "asviro-pixelforge-safe.json";
+
+        const ok = await copyTextReliably(jsonStr, {
+          triggerBtn: el.safeJsonBtn,
+          originalBtnLabel: "Generate & Copy Safe JSON (Recommended)",
+          textareaEl: el.jsonOutputArea,
+          drawerEl: el.jsonOutputDrawer,
+          noticeEl: el.jsonStatusNotice,
+          successMessage: "Copied ✓ Safe JSON copied! Ab ise apne website AI ko bhejein."
+        });
+
+        if (ok) {
+          el.phase2Pill.classList.add("done");
+        }
+      });
+
+      // Full JSON Button
+      el.fullJsonBtn.addEventListener("click", async function () {
+        if (!state.dataUrl) return;
+        const jsonStr = buildFullJsonPayload();
+        state.lastJsonFilename = "asviro-pixelforge-full.json";
+
+        const ok = await copyTextReliably(jsonStr, {
+          triggerBtn: el.fullJsonBtn,
+          originalBtnLabel: "Generate & Copy Full JSON (With Base64 Code)",
+          textareaEl: el.jsonOutputArea,
+          drawerEl: el.jsonOutputDrawer,
+          noticeEl: el.jsonStatusNotice,
+          successMessage: "Copied ✓ Full JSON (with Base64 logo code) copied!"
+        });
+
+        if (ok) {
+          el.phase2Pill.classList.add("done");
+        }
+      });
+
+      // Manual Copy & Download fallbacks for JSON
+      el.manualCopyJsonBtn.addEventListener("click", function () {
+        if (!el.jsonOutputArea.value) return;
+        copyTextReliably(el.jsonOutputArea.value, {
+          triggerBtn: el.manualCopyJsonBtn,
+          originalBtnLabel: "Copy JSON",
+          textareaEl: el.jsonOutputArea,
+          drawerEl: el.jsonOutputDrawer,
+          noticeEl: el.jsonStatusNotice,
+          successMessage: "Copied ✓ JSON copied!"
+        });
+      });
+
+      el.downloadJsonBtn.addEventListener("click", function () {
+        if (!el.jsonOutputArea.value) return;
+        triggerFileDownload(el.jsonOutputArea.value, state.lastJsonFilename, "application/json");
+      });
+
+      // Step 3: Inject Logo & Copy
+      el.injectCopyBtn.addEventListener("click", handleInjectAndCopy);
+
+      el.manualCopyInjectBtn.addEventListener("click", function () {
+        if (!el.injectOutputArea.value) return;
+        copyTextReliably(el.injectOutputArea.value, {
+          triggerBtn: el.manualCopyInjectBtn,
+          originalBtnLabel: "Copy Final Code",
+          textareaEl: el.injectOutputArea,
+          drawerEl: el.injectOutputDrawer,
+          noticeEl: el.injectStatusNotice,
+          successMessage: "Copied ✓ Final website code copied!"
+        });
+      });
+
+      el.downloadInjectBtn.addEventListener("click", function () {
+        if (!el.injectOutputArea.value) return;
+        triggerFileDownload(el.injectOutputArea.value, state.lastInjectedFilename, "text/plain;charset=utf-8");
+      });
+
+      // Prevent ordinary long-press context menu ONLY on the logo preview element
+      el.liveLogoPreview.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+      });
+    })();
+  </script>
+</body>
+</html>
