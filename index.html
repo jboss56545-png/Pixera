@@ -7,21 +7,12 @@
   <title>ASVIRO PixelForge — Exact Logo-to-Website Injector</title>
   <style>
     :root {
-      --bg: #070A12;
-      --surface: #101625;
-      --surface-2: #161F33;
-      --border: rgba(137, 148, 168, 0.22);
-      --border-focus: #248CFF;
-      --primary: #248CFF;
-      --secondary: #27D7E8;
-      --accent: #795CFF;
-      --success: #10B981;
-      --warning: #F59E0B;
-      --danger: #EF4444;
-      --text: #F5F7FF;
-      --muted: #8994A8;
-      --radius: 16px;
-      --radius-sm: 12px;
+      --bg: #070A12; --surface: #101625; --surface-2: #161F33;
+      --border: rgba(137, 148, 168, 0.22); --border-focus: #248CFF;
+      --primary: #248CFF; --secondary: #27D7E8; --accent: #795CFF;
+      --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+      --text: #F5F7FF; --muted: #8994A8;
+      --radius: 16px; --radius-sm: 12px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
@@ -55,6 +46,11 @@
     .upload-icon { width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 14px; background: rgba(36, 140, 255, 0.16); color: var(--secondary); display: grid; place-items: center; font-size: 24px; font-weight: 700; }
     .upload-main-text { font-size: 16px; font-weight: 700; color: var(--text); margin: 0 0 4px; }
     .upload-sub-text { font-size: 13px; color: var(--muted); margin: 0; }
+    .opt-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 11px 13px; background: rgba(36, 140, 255, 0.08); border: 1px solid rgba(36, 140, 255, 0.3); border-radius: 12px; cursor: pointer; }
+    .opt-row input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; accent-color: var(--primary); }
+    .opt-row .opt-text { font-size: 13px; line-height: 1.35; }
+    .opt-row .opt-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+    .opt-row .opt-text small { color: var(--muted); font-size: 11.5px; }
     .preview-box { display: none; margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); }
     .preview-box.active { display: block; }
     .preview-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: rgba(7, 10, 18, 0.45); }
@@ -129,6 +125,15 @@
         <p class="upload-main-text">Gallery se Logo Chunein (Ya Yahan Drop Karein)</p>
         <p class="upload-sub-text">Supported: PNG (Transparent), JPG, WebP</p>
       </div>
+
+      <label class="opt-row" for="autoOptimizeCheck">
+        <input type="checkbox" id="autoOptimizeCheck" checked />
+        <span class="opt-text">
+          <strong>Auto-optimize badi files</strong>
+          <small>80 KB se badi file ko 400px width mein resize karke chhota kar dunga. Clipboard ke liye zaroori. Transparency bani rahegi. Uncheck karo to 100% original byte-for-byte use hoga (par clipboard fail ho sakta hai).</small>
+        </span>
+      </label>
+
       <div id="uploadError" class="notice notice-error hidden" role="alert"></div>
       <div class="preview-box" id="previewBox">
         <div class="preview-toolbar">
@@ -178,6 +183,7 @@
         <div class="output-actions">
           <button type="button" class="btn btn-secondary btn-small" id="manualCopyJsonBtn">Copy JSON</button>
           <button type="button" class="btn btn-secondary btn-small" id="downloadJsonBtn">Download .json</button>
+          <button type="button" class="btn btn-secondary btn-small" id="shareJsonBtn">Share / Save JSON</button>
         </div>
       </div>
     </section>
@@ -211,6 +217,7 @@
         <div class="output-actions">
           <button type="button" class="btn btn-secondary btn-small" id="manualCopyInjectBtn">Copy Final Code</button>
           <button type="button" class="btn btn-secondary btn-small" id="downloadInjectBtn">Download Website File</button>
+          <button type="button" class="btn btn-secondary btn-small" id="shareInjectBtn">Share / Save File</button>
         </div>
       </div>
     </section>
@@ -223,20 +230,17 @@
       "use strict";
 
       const state = {
-        file: null,
-        fileName: "",
-        mimeType: "",
-        byteSize: 0,
-        dataUrl: "",
-        naturalWidth: 0,
-        naturalHeight: 0,
-        verifiedExactBytes: false,
+        file: null, fileName: "", mimeType: "", byteSize: 0,
+        dataUrl: "", naturalWidth: 0, naturalHeight: 0,
+        verifiedExactBytes: false, wasOptimized: false,
         lastJsonFilename: "asviro-pixelforge-prompt.json",
         lastInjectedFilename: "index.html"
       };
 
       const ALLOWED_MIMES = new Set(["image/png", "image/jpeg", "image/webp"]);
       const ALLOWED_EXT_REGEX = /\.(png|jpe?g|webp)$/i;
+      const OPTIMIZE_THRESHOLD = 80 * 1024;   // 80 KB
+      const OPTIMIZE_MAX_WIDTH = 400;
 
       const el = {
         phase1Pill: document.getElementById("phase1Pill"),
@@ -245,6 +249,7 @@
         logoFileInput: document.getElementById("logoFileInput"),
         uploadZone: document.getElementById("uploadZone"),
         changeLogoBtn: document.getElementById("changeLogoBtn"),
+        autoOptimizeCheck: document.getElementById("autoOptimizeCheck"),
         uploadError: document.getElementById("uploadError"),
         previewBox: document.getElementById("previewBox"),
         previewStage: document.getElementById("previewStage"),
@@ -262,6 +267,7 @@
         jsonOutputArea: document.getElementById("jsonOutputArea"),
         manualCopyJsonBtn: document.getElementById("manualCopyJsonBtn"),
         downloadJsonBtn: document.getElementById("downloadJsonBtn"),
+        shareJsonBtn: document.getElementById("shareJsonBtn"),
         injectFormatSelect: document.getElementById("injectFormatSelect"),
         injectSourceArea: document.getElementById("injectSourceArea"),
         injectCopyBtn: document.getElementById("injectCopyBtn"),
@@ -269,45 +275,67 @@
         injectOutputDrawer: document.getElementById("injectOutputDrawer"),
         injectOutputArea: document.getElementById("injectOutputArea"),
         manualCopyInjectBtn: document.getElementById("manualCopyInjectBtn"),
-        downloadInjectBtn: document.getElementById("downloadInjectBtn")
+        downloadInjectBtn: document.getElementById("downloadInjectBtn"),
+        shareInjectBtn: document.getElementById("shareInjectBtn")
       };
 
-      /* ============ SECURITY & ESCAPING ============ */
+      /* ============ HELPERS ============ */
       function sanitizeBrandName(raw) {
         const cleaned = String(raw || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 80);
         return cleaned || "Brand";
       }
-
       function escapeHtmlAttr(str) {
         return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;");
+          .replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
-
       function getSafeLogoHeight() {
         const n = parseInt(el.logoHeightInput.value, 10);
         if (!Number.isFinite(n) || n < 16) return 40;
         if (n > 200) return 200;
         return n;
       }
-
       function formatBytes(bytes) {
         if (bytes < 1024) return bytes + " B";
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + " KB (" + bytes.toLocaleString() + " B)";
         return (bytes / (1024 * 1024)).toFixed(2) + " MB (" + bytes.toLocaleString() + " B)";
       }
-
       function verifyBase64ByteExactness(dataUrl, expectedByteLength) {
         try {
           const commaIdx = dataUrl.indexOf(",");
           if (commaIdx === -1) return false;
           const b64 = dataUrl.slice(commaIdx + 1);
-          const decodedBinary = atob(b64);
-          return decodedBinary.length === expectedByteLength;
+          return atob(b64).length === expectedByteLength;
         } catch (e) { return false; }
+      }
+
+      /* ============ AUTO-OPTIMIZE ============ */
+      function resizeFileToBlob(file, maxWidth) {
+        return new Promise(function (resolve, reject) {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            const scale = Math.min(1, maxWidth / img.naturalWidth);
+            const w = Math.max(1, Math.round(img.naturalWidth * scale));
+            const h = Math.max(1, Math.round(img.naturalHeight * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, 0, 0, w, h);
+            const outMime = file.type === "image/png" ? "image/png"
+                          : file.type === "image/jpeg" ? "image/jpeg"
+                          : "image/webp";
+            canvas.toBlob(function (blob) {
+              if (!blob) { reject(new Error("toBlob failed")); return; }
+              resolve(blob);
+            }, outMime, 0.92);
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("load failed")); };
+          img.src = url;
+        });
       }
 
       /* ============ LOGO CODE GENERATORS ============ */
@@ -315,10 +343,7 @@
         const rawBrand = sanitizeBrandName(el.brandNameInput.value);
         const safeAttrBrand = escapeHtmlAttr(rawBrand);
         const safeHomeLabel = escapeHtmlAttr(rawBrand + " Home");
-        const h = getSafeLogoHeight();
-        const w = state.naturalWidth;
-        const nh = state.naturalHeight;
-
+        const h = getSafeLogoHeight(), w = state.naturalWidth, nh = state.naturalHeight;
         return (
           `<a href="/" aria-label="${safeHomeLabel}" class="pf-logo-link" ` +
           `style="display:inline-flex;align-items:center;text-decoration:none;max-width:100%;" ` +
@@ -328,20 +353,15 @@
           `background-image:url('${state.dataUrl}');background-repeat:no-repeat;` +
           `background-position:left center;background-size:contain;background-color:transparent;` +
           `user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;" ` +
-          `oncontextmenu="return false;"></div>` +
-          `</a>`
+          `oncontextmenu="return false;"></div></a>`
         );
       }
 
       function buildJsxLogoCode() {
         const rawBrand = sanitizeBrandName(el.brandNameInput.value);
-        // FIX #1: Use JSON.stringify + JSX expression form so quotes / specials stay valid
         const jsBrandLiteral = JSON.stringify(rawBrand);
         const jsHomeLabelLiteral = JSON.stringify(rawBrand + " Home");
-        const h = getSafeLogoHeight();
-        const w = state.naturalWidth;
-        const nh = state.naturalHeight;
-
+        const h = getSafeLogoHeight(), w = state.naturalWidth, nh = state.naturalHeight;
         return (
           `<a\n` +
           `  href="/"\n` +
@@ -396,17 +416,33 @@
         el.liveLogoPreview.style.webkitTouchCallout = "none";
       }
 
-      /* ============ PHASE 1: UPLOAD ============ */
+      /* ============ PHASE 1 ============ */
       function showUploadError(msg) { el.uploadError.textContent = msg; el.uploadError.classList.remove("hidden"); }
       function clearUploadError() { el.uploadError.textContent = ""; el.uploadError.classList.add("hidden"); }
 
-      function handleFileSelection(file) {
+      async function handleFileSelection(file) {
         clearUploadError();
         if (!file) return;
 
         const mimeOk = ALLOWED_MIMES.has(file.type);
         const extOk = ALLOWED_EXT_REGEX.test(file.name || "");
         if (!mimeOk || !extOk) { showUploadError("Galat file format! Sirf PNG, JPG, ya WebP image upload karein."); return; }
+
+        let workingFile = file;
+        let wasOptimized = false;
+        const shouldOptimize = el.autoOptimizeCheck && el.autoOptimizeCheck.checked;
+
+        if (file.size > OPTIMIZE_THRESHOLD && shouldOptimize) {
+          try {
+            const blob = await resizeFileToBlob(file, OPTIMIZE_MAX_WIDTH);
+            if (blob && blob.size < file.size) {
+              workingFile = new File([blob], file.name, { type: blob.type });
+              wasOptimized = true;
+            }
+          } catch (e) {
+            // silent fallback to original
+          }
+        }
 
         const reader = new FileReader();
         reader.onerror = function () { showUploadError("File padhne mein error aaya. Dobara try karein."); };
@@ -420,7 +456,7 @@
             dataUrl.startsWith("data:image/webp;base64,");
           if (!validHeader) { showUploadError("Security check failed: Invalid image data URL."); return; }
 
-          const exactMatch = verifyBase64ByteExactness(dataUrl, file.size);
+          const exactMatch = verifyBase64ByteExactness(dataUrl, workingFile.size);
           if (!exactMatch) { showUploadError("Byte verification failed. File corrupt ho sakti hai."); return; }
 
           const probeImg = new Image();
@@ -428,19 +464,22 @@
           probeImg.onload = function () {
             if (!probeImg.naturalWidth || !probeImg.naturalHeight) { showUploadError("Image dimensions 0px hain."); return; }
 
-            state.file = file;
-            state.fileName = file.name;
-            state.mimeType = file.type;
-            state.byteSize = file.size;
+            state.file = workingFile;
+            state.fileName = workingFile.name;
+            state.mimeType = workingFile.type;
+            state.byteSize = workingFile.size;
             state.dataUrl = dataUrl;
             state.naturalWidth = probeImg.naturalWidth;
             state.naturalHeight = probeImg.naturalHeight;
             state.verifiedExactBytes = true;
+            state.wasOptimized = wasOptimized;
 
-            el.metaSize.textContent = formatBytes(file.size);
+            el.metaSize.textContent = formatBytes(workingFile.size) + (wasOptimized ? " (optimized)" : "");
             el.metaDims.textContent = probeImg.naturalWidth + " x " + probeImg.naturalHeight + " px";
-            el.metaType.textContent = file.type.replace("image/", "").toUpperCase() + " (" + probeImg.naturalWidth + ":" + probeImg.naturalHeight + ")";
-            el.metaIntegrity.textContent = "100% Exact (" + file.size + " B)";
+            el.metaType.textContent = workingFile.type.replace("image/", "").toUpperCase() + " (" + probeImg.naturalWidth + ":" + probeImg.naturalHeight + ")";
+            el.metaIntegrity.textContent = wasOptimized
+              ? "Optimized " + probeImg.naturalWidth + "px ✓ (" + workingFile.size + " B)"
+              : "100% Exact (" + workingFile.size + " B)";
 
             renderLivePreview();
             el.previewBox.classList.add("active");
@@ -451,10 +490,10 @@
           };
           probeImg.src = dataUrl;
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(workingFile);
       }
 
-      /* ============ CLIPBOARD ENGINE ============ */
+      /* ============ CLIPBOARD ============ */
       function setButtonCopiedFeedback(btn, originalText) {
         if (!btn) return;
         btn.classList.add("btn-copied");
@@ -506,7 +545,7 @@
           if (textareaEl) { textareaEl.focus(); textareaEl.select(); textareaEl.setSelectionRange(0, textareaEl.value.length); }
           if (noticeEl) {
             noticeEl.className = "notice notice-warn";
-            noticeEl.textContent = "Auto-copy browser ne block kiya hai. Neeche text select kar diya gaya hai — 'Copy' dabayein ya file Download karein.";
+            noticeEl.textContent = "Auto-copy browser ne block kiya hai. Neeche text select kar diya gaya hai — 'Copy' dabayein ya file Download/Share karein.";
             noticeEl.classList.remove("hidden");
           }
           return false;
@@ -522,11 +561,25 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
       }
 
-      /* ============ PHASE 2: JSON ============ */
+      /* ============ WEB SHARE (bypass clipboard) ============ */
+      async function shareOrDownloadFile(code, filename, mime) {
+        if (!code) return;
+        try {
+          const file = new File([code], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+            return;
+          }
+        } catch (e) {
+          // user cancelled or unsupported — fall through to download
+        }
+        triggerFileDownload(code, filename, mime);
+      }
+
+      /* ============ PHASE 2 ============ */
       function buildSafeJsonPayload() {
         const brandName = sanitizeBrandName(el.brandNameInput.value);
         const logoHeight = getSafeLogoHeight();
-
         const payload = {
           generator: "ASVIRO PixelForge v1.0",
           mode: "safe_placeholder",
@@ -539,7 +592,6 @@
             source_format: state.mimeType
           },
           mandatory_rules_for_website_ai: [
-            // FIX #2: do NOT wrap __PF_LOGO__ in <a> — the injector provides its own <a href="/">
             "Write __PF_LOGO__ inside the website <header> and write NOTHING ELSE for the logo. Do NOT wrap __PF_LOGO__ in any <a> tag — the injected logo code already includes a link to home. Example: <header>__PF_LOGO__</header>.",
             "Do NOT create any other logo, SVG icon, or brand mark.",
             "Do NOT edit logo code or alter the __PF_LOGO__ placeholder.",
@@ -554,7 +606,6 @@
       function buildFullJsonPayload() {
         const brandName = sanitizeBrandName(el.brandNameInput.value);
         const logoHeight = getSafeLogoHeight();
-
         const payload = {
           generator: "ASVIRO PixelForge v1.0",
           mode: "full_embedded_logo",
@@ -581,7 +632,7 @@
         return JSON.stringify(payload, null, 2);
       }
 
-      /* ============ PHASE 3: INJECT ============ */
+      /* ============ PHASE 3 ============ */
       function detectIsReactJsx(code) {
         const mode = el.injectFormatSelect.value;
         if (mode === "jsx") return true;
@@ -610,8 +661,6 @@
           return;
         }
 
-        // FIX #3 (defensive): unwrap any <a>…__PF_LOGO__…</a> the AI may have added,
-        // so we don't produce nested anchors after injection.
         const wrappedAnchorRegex = /<a\b[^>]*>\s*(?:\{\s*['"]__PF_LOGO__['"]\s*\}|__PF_LOGO__)\s*<\/a>/gi;
         const workingSource = sourceCode.replace(wrappedAnchorRegex, function () { return "__PF_LOGO__"; });
 
@@ -626,8 +675,6 @@
 
         const isJsx = detectIsReactJsx(workingSource);
         const logoMarkup = isJsx ? buildJsxLogoCode() : buildHtmlLogoCode();
-
-        // Function replacer prevents '$' special replacement patterns inside base64
         const injectedCode = workingSource.replace(tokenRegex, function () { return logoMarkup; });
 
         state.lastInjectedFilename = isJsx ? "HeaderWithLogo.jsx" : "index.html";
@@ -649,17 +696,17 @@
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.logoFileInput.click(); }
       });
       el.changeLogoBtn.addEventListener("click", function () { el.logoFileInput.click(); });
-      el.logoFileInput.addEventListener("change", function (e) {
+      el.logoFileInput.addEventListener("change", async function (e) {
         const file = e.target.files && e.target.files[0];
-        handleFileSelection(file);
+        await handleFileSelection(file);
         e.target.value = "";
       });
       el.uploadZone.addEventListener("dragover", function (e) { e.preventDefault(); el.uploadZone.classList.add("dragover"); });
       el.uploadZone.addEventListener("dragleave", function () { el.uploadZone.classList.remove("dragover"); });
-      el.uploadZone.addEventListener("drop", function (e) {
+      el.uploadZone.addEventListener("drop", async function (e) {
         e.preventDefault(); el.uploadZone.classList.remove("dragover");
         const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        handleFileSelection(file);
+        await handleFileSelection(file);
       });
 
       document.querySelectorAll(".bg-btn").forEach(function (btn) {
@@ -717,6 +764,11 @@
         triggerFileDownload(el.jsonOutputArea.value, state.lastJsonFilename, "application/json");
       });
 
+      el.shareJsonBtn.addEventListener("click", function () {
+        if (!el.jsonOutputArea.value) return;
+        shareOrDownloadFile(el.jsonOutputArea.value, state.lastJsonFilename, "application/json");
+      });
+
       el.injectCopyBtn.addEventListener("click", handleInjectAndCopy);
 
       el.manualCopyInjectBtn.addEventListener("click", function () {
@@ -731,6 +783,11 @@
       el.downloadInjectBtn.addEventListener("click", function () {
         if (!el.injectOutputArea.value) return;
         triggerFileDownload(el.injectOutputArea.value, state.lastInjectedFilename, "text/plain;charset=utf-8");
+      });
+
+      el.shareInjectBtn.addEventListener("click", function () {
+        if (!el.injectOutputArea.value) return;
+        shareOrDownloadFile(el.injectOutputArea.value, state.lastInjectedFilename, "text/html");
       });
 
       el.liveLogoPreview.addEventListener("contextmenu", function (e) { e.preventDefault(); });
